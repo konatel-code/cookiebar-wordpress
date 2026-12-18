@@ -1,0 +1,124 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Cookiebar Consent 1.1.0\n"
+"Report-Msgid-Bugs-To: info@dakasoft.sk\n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Domain: cookiebar-consent\n"
+
+msgid "Cookie consent banner by Cookiebar. Blocks analytics and marketing scripts until the visitor agrees and passes the choice to Google Consent Mode v2 and the WP Consent API."
+msgstr "Lišta cookies od Cookiebaru. Blokuje analytické a marketingové skripty, dokud návštěvník nesouhlasí, a jeho volbu předá do Google Consent Mode v2 a WP Consent API."
+
+msgid "Cookie settings"
+msgstr "Nastavení cookies"
+
+msgid "This website asks for consent to cookies with Cookiebar (DAKA Soft s. r. o., Slovakia). Analytics and marketing tools run only after you agree. Your choice is stored in the cookie “cookiebar” for 12 months. As a proof of consent, Cookiebar records a random consent ID, the chosen categories, the time, the language and a shortened browser name for 3 years, without your IP address."
+msgstr "Tento web žádá o souhlas s cookies pomocí služby Cookiebar (DAKA Soft s. r. o., Slovensko). Analytické a marketingové nástroje se spustí až po vašem souhlasu. Vaše volba se uloží do cookie „cookiebar“ na 12 měsíců. Jako doklad o souhlasu Cookiebar uchovává 3 roky náhodné ID souhlasu, zvolené kategorie, čas, jazyk a zkrácený název prohlížeče, bez vaší IP adresy."
+
+msgid "Enter the website as a domain, e.g. example.com."
+msgstr "Zadejte web jako doménu, např. priklad.cz."
+
+msgid "Settings"
+msgstr "Nastavení"
+
+msgid "Cookiebar is installed, but the cookie banner is not shown on your website yet."
+msgstr "Cookiebar je nainstalovaný, ale lišta cookies se na webu zatím nezobrazuje."
+
+msgid "Finish the setup"
+msgstr "Dokončit nastavení"
+
+msgid "Cookiebar settings"
+msgstr "Nastavení Cookiebaru"
+
+msgid "The website is active in Cookiebar."
+msgstr "Web je v Cookiebaru aktivní."
+
+msgid "The Cookiebar subscription of this website is not active. The banner is not shown and analytics and marketing scripts stay blocked. Renew it in the Cookiebar administration."
+msgstr "Předplatné Cookiebaru pro tento web není aktivní. Lišta se nezobrazuje a analytické a marketingové skripty zůstávají zablokované. Obnovte ho v administraci Cookiebaru."
+
+msgid "This website is not in Cookiebar yet. Create an account (14 days free) and add the website, then come back here."
+msgstr "Tento web ještě není v Cookiebaru. Vytvořte si účet (14 dní zdarma), přidejte web a vraťte se sem."
+
+msgid "Cookiebar could not be reached from your server. Try again later."
+msgstr "Cookiebar se z vašeho serveru nepodařilo kontaktovat. Zkuste to později."
+
+msgid "Cookiebar – cookie banner"
+msgstr "Cookiebar – lišta cookies"
+
+msgid "The banner is shown on the website."
+msgstr "Lišta se na webu zobrazuje."
+
+msgid "Create a Cookiebar account"
+msgstr "Vytvořit účet v Cookiebaru"
+
+msgid "I already have an account"
+msgstr "Účet už mám"
+
+msgid "Texts, colors and cookies are set in the Cookiebar administration"
+msgstr "Texty, barvy a cookies nastavíte v administraci Cookiebaru"
+
+msgid "Cookie banner"
+msgstr "Lišta cookies"
+
+msgid "Show the cookie banner on the website"
+msgstr "Zobrazit lištu cookies na webu"
+
+msgid "Turned on by itself as soon as the website is active in Cookiebar. The banner blocks analytics and marketing scripts of the theme and other plugins until the visitor agrees, and passes the choice to Google Consent Mode v2, Meta Pixel and Microsoft Clarity."
+msgstr "Zapne se sama, jakmile je web v Cookiebaru aktivní. Lišta blokuje analytické a marketingové skripty šablony a dalších pluginů, dokud návštěvník nesouhlasí, a jeho volbu předá do Google Consent Mode v2, Meta Pixel a Microsoft Clarity."
+
+msgid "Website in Cookiebar"
+msgstr "Web v Cookiebaru"
+
+msgid "Exactly as added in the Cookiebar administration, e.g. example.com."
+msgstr "Přesně tak, jak je přidán v administraci Cookiebaru, např. priklad.cz."
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Both serve the same banner."
+msgstr "Oba poskytují stejnou lištu."
+
+msgid "Google Consent Mode"
+msgstr "Google Consent Mode"
+
+msgid "Basic (recommended) – Google tags run after consent"
+msgstr "Základní (doporučeno) – značky Google se spustí po souhlasu"
+
+msgid "Advanced – Google tags send cookieless pings until consent"
+msgstr "Pokročilý – značky Google do souhlasu posílají jen zprávy bez cookies"
+
+msgid "Off – no consent mode commands, Google tags wait for consent"
+msgstr "Vypnutý – bez příkazů Consent Mode, značky Google čekají na souhlas"
+
+msgid "Basic consent mode blocks Google tags before consent. Advanced consent mode lets them load with denied consent; whether it complies with the GDPR on your website is your assessment."
+msgstr "Základní režim blokuje značky Google až do souhlasu. Pokročilý režim je načte se zamítnutým souhlasem; zda je to na vašem webu v souladu s GDPR, posuzujete vy."
+
+msgid "Guide"
+msgstr "Návod"
+
+msgid "Save and check"
+msgstr "Uložit a ověřit"
+
+msgid "Cookie settings link and cookie policy"
+msgstr "Odkaz na nastavení cookies a zásady cookies"
+
+msgid "Visitors must be able to change their choice at any time. Add a link to the footer or the menu:"
+msgstr "Návštěvník musí mít možnost svou volbu kdykoli změnit. Přidejte odkaz do patičky nebo menu:"
+
+msgid "shortcode"
+msgstr "shortcode"
+
+msgid "or"
+msgstr "nebo"
+
+msgid "menu item “Custom link” with the URL"
+msgstr "položka menu „Vlastní odkazy“ s adresou"
+
+msgid "the cookie policy with all categories, tools and cookies on any page:"
+msgstr "zásady cookies se všemi kategoriemi, nástroji a cookies na libovolné stránce:"
+
+msgid "WP Consent API is active: plugins that use it follow the visitor’s choice."
+msgstr "WP Consent API je aktivní: pluginy, které ho používají, se řídí volbou návštěvníka."
