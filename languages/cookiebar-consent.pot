@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Cookiebar Consent 1.1.0\n"
+"Report-Msgid-Bugs-To: info@dakasoft.sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: cookiebar-consent\n"
+
+msgid "Cookie consent banner by Cookiebar. Blocks analytics and marketing scripts until the visitor agrees and passes the choice to Google Consent Mode v2 and the WP Consent API."
+msgstr ""
+
+msgid "Cookie settings"
+msgstr ""
+
+msgid "This website asks for consent to cookies with Cookiebar (DAKA Soft s. r. o., Slovakia). Analytics and marketing tools run only after you agree. Your choice is stored in the cookie “cookiebar” for 12 months. As a proof of consent, Cookiebar records a random consent ID, the chosen categories, the time, the language and a shortened browser name for 3 years, without your IP address."
+msgstr ""
+
+msgid "Enter the website as a domain, e.g. example.com."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Cookiebar is installed, but the cookie banner is not shown on your website yet."
+msgstr ""
+
+msgid "Finish the setup"
+msgstr ""
+
+msgid "Cookiebar settings"
+msgstr ""
+
+msgid "The website is active in Cookiebar."
+msgstr ""
+
+msgid "The Cookiebar subscription of this website is not active. The banner is not shown and analytics and marketing scripts stay blocked. Renew it in the Cookiebar administration."
+msgstr ""
+
+msgid "This website is not in Cookiebar yet. Create an account (14 days free) and add the website, then come back here."
+msgstr ""
+
+msgid "Cookiebar could not be reached from your server. Try again later."
+msgstr ""
+
+msgid "Cookiebar – cookie banner"
+msgstr ""
+
+msgid "The banner is shown on the website."
+msgstr ""
+
+msgid "Create a Cookiebar account"
+msgstr ""
+
+msgid "I already have an account"
+msgstr ""
+
+msgid "Texts, colors and cookies are set in the Cookiebar administration"
+msgstr ""
+
+msgid "Cookie banner"
+msgstr ""
+
+msgid "Show the cookie banner on the website"
+msgstr ""
+
+msgid "Turned on by itself as soon as the website is active in Cookiebar. The banner blocks analytics and marketing scripts of the theme and other plugins until the visitor agrees, and passes the choice to Google Consent Mode v2, Meta Pixel and Microsoft Clarity."
+msgstr ""
+
+msgid "Website in Cookiebar"
+msgstr ""
+
+msgid "Exactly as added in the Cookiebar administration, e.g. example.com."
+msgstr ""
+
+msgid "Server"
+msgstr ""
+
+msgid "Both serve the same banner."
+msgstr ""
+
+msgid "Google Consent Mode"
+msgstr ""
+
+msgid "Basic (recommended) – Google tags run after consent"
+msgstr ""
+
+msgid "Advanced – Google tags send cookieless pings until consent"
+msgstr ""
+
+msgid "Off – no consent mode commands, Google tags wait for consent"
+msgstr ""
+
+msgid "Basic consent mode blocks Google tags before consent. Advanced consent mode lets them load with denied consent; whether it complies with the GDPR on your website is your assessment."
+msgstr ""
+
+msgid "Guide"
+msgstr ""
+
+msgid "Save and check"
+msgstr ""
+
+msgid "Cookie settings link and cookie policy"
+msgstr ""
+
+msgid "Visitors must be able to change their choice at any time. Add a link to the footer or the menu:"
+msgstr ""
+
+msgid "shortcode"
+msgstr ""
+
+msgid "or"
+msgstr ""
+
+msgid "menu item “Custom link” with the URL"
+msgstr ""
+
+msgid "the cookie policy with all categories, tools and cookies on any page:"
+msgstr ""
+
+msgid "WP Consent API is active: plugins that use it follow the visitor’s choice."
+msgstr ""
