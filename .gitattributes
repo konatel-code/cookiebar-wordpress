@@ -1,3 +1,4 @@
 # GitHub "Download ZIP" and git archive: only the plugin files
 .gitattributes export-ignore
 README.md export-ignore
+.wordpress-org export-ignore

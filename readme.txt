@@ -58,6 +58,13 @@ Yes, with the filter `cookiebar_consent_print`:
 
 `add_filter( 'cookiebar_consent_print', function ( $print ) { return $print && ! is_page( 'landing' ); } );`
 
+== Screenshots ==
+
+1. Settings → Cookiebar: the banner turns on by itself as soon as the website is active in Cookiebar. You choose the server and the Google Consent Mode.
+2. The cookie banner on the website: Accept all, Reject and Settings on the first screen.
+3. Cookie settings: the visitor chooses the categories, with the tools and cookies of each category.
+4. The cookie policy on any page with the shortcode `[cookiebar_policy]`.
+
 == External services ==
 
 This plugin connects your website to Cookiebar, a cookie consent service operated by DAKA Soft s. r. o., Cintorínska 333/1, 900 43 Hamuliakovo, Slovakia (cookiebar.sk, cookiebar.eu). Without the service the plugin does nothing.
