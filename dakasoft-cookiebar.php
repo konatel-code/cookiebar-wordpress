@@ -1,19 +1,18 @@
 <?php
 /**
- * Plugin Name:       Cookiebar Consent
+ * Plugin Name:       Dakasoft Cookiebar
  * Plugin URI:        https://cookiebar.eu/
  * Description:       Cookie consent banner by Cookiebar. Blocks analytics and marketing scripts until the visitor agrees and passes the choice to Google Consent Mode v2 and the WP Consent API.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            DAKA Soft s. r. o.
  * Author URI:        https://www.dakasoft.sk/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       cookiebar-consent
- * Domain Path:       /languages
+ * Text Domain:       dakasoft-cookiebar
  *
- * @package Cookiebar_Consent
+ * @package Dakasoft_Cookiebar
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,16 +25,16 @@ defined( 'ABSPATH' ) || exit;
  * soon as the website is set up in Cookiebar: without its settings the banner would keep those scripts blocked.
  * Cookiebar is contacted only after the administrator opens the plugin settings.
  */
-final class Cookiebar_Consent {
+final class Dakasoft_Cookiebar {
 
-	const VERSION = '1.1.0';
-	const OPTION  = 'cookiebar_consent';
-	const PAGE    = 'cookiebar-consent';
-	const CRON    = 'cookiebar_consent_check';
+	const VERSION = '1.2.0';
+	const OPTION  = 'dakasoft_cookiebar';
+	const PAGE    = 'dakasoft-cookiebar';
+	const CRON    = 'dakasoft_cookiebar_check';
 	const LANGS   = array( 'sk', 'cs', 'en', 'de', 'pl', 'hu', 'uk', 'fr', 'es', 'it' );
 
 	/**
-	 * Known analytics and marketing services – the same rules as in the banner (client/lista.js, RULES).
+	 * Known analytics and marketing services - the same rules as in the banner (client/lista.js, RULES).
 	 * The banner stops them from running, but the browser may download a script from the page HTML before that.
 	 * Scripts printed by WordPress are therefore sent already blocked: type="text/plain" data-src="…".
 	 */
@@ -58,7 +57,6 @@ final class Cookiebar_Consent {
 
 	/** Initialize hooks. */
 	public static function init() {
-		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
 		add_action( 'wp_head', array( __CLASS__, 'print_banner' ), -10000 );
 		add_action( 'template_redirect', array( __CLASS__, 'start_blocking' ) );
 		add_shortcode( 'cookiebar_settings', array( __CLASS__, 'shortcode_settings' ) );
@@ -83,11 +81,6 @@ final class Cookiebar_Consent {
 		}
 	}
 
-	/** Load the translations bundled with the plugin (translate.wordpress.org takes precedence). */
-	public static function load_textdomain() {
-		load_plugin_textdomain( 'cookiebar-consent', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-	}
-
 	/** Plugin deactivation: stop the scheduled check. */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON );
@@ -98,26 +91,65 @@ final class Cookiebar_Consent {
 	// ---------------------------------------------------------------------------------------------
 
 	/**
-	 * Saved settings merged with defaults.
+	 * Saved settings, validated and merged with defaults.
 	 *
-	 * Keys: site (website in Cookiebar), server (sk|eu), enabled (null = not set up yet, true/false),
-	 * status (active|inactive|unknown|error, '' = not checked yet), checked (time of the last check).
+	 * Keys: site (website in Cookiebar), server (sk|eu), mode (basic|advanced|off), enabled (null = not set up
+	 * yet, true/false), status (active|inactive|unknown|error, '' = not checked yet), checked (time of the last check).
 	 *
 	 * @return array
 	 */
 	public static function options() {
-		$saved = get_option( self::OPTION, array() );
-		return array_merge(
+		$saved = get_option( self::OPTION, null );
+		if ( null === $saved ) {
+			$saved = self::migrate();
+		}
+		return self::clean_options( $saved );
+	}
+
+	/**
+	 * Validate settings: only the known keys, each with an allowed value.
+	 *
+	 * @param mixed $opts Settings.
+	 * @return array
+	 */
+	public static function clean_options( $opts ) {
+		$opts = array_merge(
 			array(
-				'site'    => self::default_site(),
+				'site'    => '',
 				'server'  => 'sk',
 				'mode'    => 'basic',
 				'enabled' => null,
 				'status'  => '',
 				'checked' => 0,
 			),
-			is_array( $saved ) ? $saved : array()
+			is_array( $opts ) ? $opts : array()
 		);
+		$site = is_string( $opts['site'] ) ? self::clean_site( $opts['site'] ) : '';
+		return array(
+			'site'    => '' !== $site ? $site : self::default_site(),
+			'server'  => 'eu' === $opts['server'] ? 'eu' : 'sk',
+			'mode'    => in_array( $opts['mode'], array( 'advanced', 'off' ), true ) ? $opts['mode'] : 'basic',
+			'enabled' => null === $opts['enabled'] ? null : (bool) $opts['enabled'],
+			'status'  => in_array( $opts['status'], array( 'active', 'inactive', 'unknown', 'error' ), true ) ? $opts['status'] : '',
+			'checked' => is_numeric( $opts['checked'] ) ? max( 0, (int) $opts['checked'] ) : 0,
+		);
+	}
+
+	/**
+	 * Move the settings of version 1.1 (published on cookiebar.eu as "Cookiebar Consent") once.
+	 *
+	 * @return array|null The moved settings.
+	 */
+	private static function migrate() {
+		$old = get_option( 'cookiebar_consent', null );
+		if ( ! is_array( $old ) ) {
+			return null;
+		}
+		$opts = self::clean_options( $old );
+		update_option( self::OPTION, $opts );
+		delete_option( 'cookiebar_consent' );
+		wp_clear_scheduled_hook( 'cookiebar_consent_check' );
+		return $opts;
 	}
 
 	/**
@@ -126,7 +158,7 @@ final class Cookiebar_Consent {
 	 * @param array $opts Settings.
 	 */
 	private static function save( $opts ) {
-		update_option( self::OPTION, array_intersect_key( $opts, array_flip( array( 'site', 'server', 'mode', 'enabled', 'status', 'checked' ) ) ) );
+		update_option( self::OPTION, self::clean_options( $opts ) );
 	}
 
 	/** Website of this WordPress: domain of the home URL without "www.". */
@@ -257,7 +289,7 @@ final class Cookiebar_Consent {
 		 * @param bool  $print Print the banner.
 		 * @param array $opts  Plugin settings.
 		 */
-		if ( ! apply_filters( 'cookiebar_consent_print', $print, $opts ) ) {
+		if ( ! apply_filters( 'dakasoft_cookiebar_print', $print, $opts ) ) {
 			return;
 		}
 		wp_print_script_tag(
@@ -298,7 +330,7 @@ final class Cookiebar_Consent {
 		 *
 		 * @param bool $on Block the scripts.
 		 */
-		if ( ! apply_filters( 'cookiebar_consent_block_scripts', $on ) ) {
+		if ( ! apply_filters( 'dakasoft_cookiebar_block_scripts', $on ) ) {
 			return;
 		}
 		add_filter( 'script_loader_tag', array( __CLASS__, 'block_tags' ), 1000 );
@@ -327,7 +359,7 @@ final class Cookiebar_Consent {
 	 * @return string analytics|marketing|any, or empty for other scripts.
 	 */
 	public static function category( $url ) {
-		// Advanced consent mode: rules 0–3 and 6 (Google tags) are not blocked, they send cookieless pings until consent.
+		// Advanced consent mode: rules 0-3 and 6 (Google tags) are not blocked, they send cookieless pings until consent.
 		$advanced = 'advanced' === self::options()['mode'];
 		foreach ( self::RULES as $i => $rule ) {
 			if ( preg_match( '~' . $rule[0] . '~i', $url ) ) {
@@ -412,18 +444,18 @@ final class Cookiebar_Consent {
 	}
 
 	/**
-	 * [cookiebar_settings] – link that opens the cookie settings, e.g. in the footer.
+	 * [cookiebar_settings] - link that opens the cookie settings, e.g. in the footer.
 	 *
 	 * @param array|string $atts Attributes: text.
 	 * @return string
 	 */
 	public static function shortcode_settings( $atts ) {
-		$atts = shortcode_atts( array( 'text' => __( 'Cookie settings', 'cookiebar-consent' ) ), $atts, 'cookiebar_settings' );
+		$atts = shortcode_atts( array( 'text' => __( 'Cookie settings', 'dakasoft-cookiebar' ) ), $atts, 'cookiebar_settings' );
 		return '<a href="#cookiebar" class="cookiebar-settings-link" data-cookiebar-open>' . esc_html( $atts['text'] ) . '</a>';
 	}
 
 	/**
-	 * [cookiebar_policy] – the cookie policy (categories, tools, cookies), filled in by the banner.
+	 * [cookiebar_policy] - the cookie policy (categories, tools, cookies), filled in by the banner.
 	 *
 	 * @return string
 	 */
@@ -453,7 +485,7 @@ final class Cookiebar_Consent {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
 			wp_add_privacy_policy_content(
 				'Cookiebar',
-				'<p>' . esc_html__( 'This website asks for consent to cookies with Cookiebar (DAKA Soft s. r. o., Slovakia). Analytics and marketing tools run only after you agree. Your choice is stored in the cookie “cookiebar” for 12 months. As a proof of consent, Cookiebar records a random consent ID, the chosen categories, the time, the language and a shortened browser name for 3 years, without your IP address.', 'cookiebar-consent' ) . '</p>'
+				'<p>' . esc_html__( 'This website asks for consent to cookies with Cookiebar (DAKA Soft s. r. o., Slovakia). Analytics and marketing tools run only after you agree. Your choice is stored in the cookie “cookiebar” for 12 months. As a proof of consent, Cookiebar records a random consent ID, the chosen categories, the time, the language and a shortened browser name for 3 years, without your IP address.', 'dakasoft-cookiebar' ) . '</p>'
 			);
 		}
 	}
@@ -466,13 +498,15 @@ final class Cookiebar_Consent {
 	 */
 	public static function sanitize( $input ) {
 		$input = is_array( $input ) ? $input : array();
-		$old   = self::options();
-		// The settings API calls the callback again when the option is saved for the first time.
-		if ( isset( $input['checked'] ) && ! isset( $input['form'] ) ) {
-			return $input;
+		// Saved by the plugin itself (status check), or the settings API calling the callback a second time when the
+		// option is saved for the first time: validate every field, without a new check.
+		if ( ! isset( $input['form'] ) ) {
+			return self::clean_options( $input );
 		}
-		$site = isset( $input['site'] ) ? self::clean_site( $input['site'] ) : '';
-		$opts = array(
+		$old   = self::options();
+		$entry = isset( $input['site'] ) && is_string( $input['site'] ) ? trim( $input['site'] ) : '';
+		$site  = self::clean_site( $entry );
+		$opts  = array(
 			'site'    => '' !== $site ? $site : $old['site'],
 			'server'  => isset( $input['server'] ) && 'eu' === $input['server'] ? 'eu' : 'sk',
 			'mode'    => isset( $input['mode'] ) && in_array( $input['mode'], array( 'advanced', 'off' ), true ) ? $input['mode'] : 'basic',
@@ -484,8 +518,8 @@ final class Cookiebar_Consent {
 		if ( null === $old['enabled'] && ! $opts['enabled'] ) {
 			$opts['enabled'] = null;
 		}
-		if ( isset( $input['site'] ) && '' === $site && '' !== trim( (string) $input['site'] ) ) {
-			add_settings_error( self::OPTION, 'site', __( 'Enter the website as a domain, e.g. example.com.', 'cookiebar-consent' ) );
+		if ( '' === $site && '' !== $entry ) {
+			add_settings_error( self::OPTION, 'site', __( 'Enter the website as a domain, e.g. example.com.', 'dakasoft-cookiebar' ) );
 		}
 		$status          = self::check_status( $opts );
 		$opts['status']  = 'error' === $status && '' !== $opts['status'] ? $opts['status'] : $status;
@@ -496,7 +530,7 @@ final class Cookiebar_Consent {
 		if ( ! wp_next_scheduled( self::CRON ) ) {
 			wp_schedule_event( time() + 12 * HOUR_IN_SECONDS, 'twicedaily', self::CRON );
 		}
-		return $opts;
+		return self::clean_options( $opts );
 	}
 
 	/**
@@ -506,7 +540,7 @@ final class Cookiebar_Consent {
 	 * @return array
 	 */
 	public static function action_links( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( self::settings_url() ) . '">' . esc_html__( 'Settings', 'cookiebar-consent' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( self::settings_url() ) . '">' . esc_html__( 'Settings', 'dakasoft-cookiebar' ) . '</a>' );
 		return $links;
 	}
 
@@ -523,11 +557,11 @@ final class Cookiebar_Consent {
 		}
 		$opts = self::options();
 		if ( ! self::is_on( $opts ) ) {
-			$text = __( 'Cookiebar is installed, but the cookie banner is not shown on your website yet.', 'cookiebar-consent' );
-			$link = __( 'Finish the setup', 'cookiebar-consent' );
+			$text = __( 'Cookiebar is installed, but the cookie banner is not shown on your website yet.', 'dakasoft-cookiebar' );
+			$link = __( 'Finish the setup', 'dakasoft-cookiebar' );
 		} elseif ( in_array( $opts['status'], array( 'inactive', 'unknown' ), true ) ) {
 			$text = self::status_text( $opts )[1];
-			$link = __( 'Cookiebar settings', 'cookiebar-consent' );
+			$link = __( 'Cookiebar settings', 'dakasoft-cookiebar' );
 		} else {
 			return;
 		}
@@ -548,13 +582,13 @@ final class Cookiebar_Consent {
 	private static function status_text( $opts ) {
 		switch ( $opts['status'] ) {
 			case 'active':
-				return array( 'success', __( 'The website is active in Cookiebar.', 'cookiebar-consent' ) );
+				return array( 'success', __( 'The website is active in Cookiebar.', 'dakasoft-cookiebar' ) );
 			case 'inactive':
-				return array( 'error', __( 'The Cookiebar subscription of this website is not active. The banner is not shown and analytics and marketing scripts stay blocked. Renew it in the Cookiebar administration.', 'cookiebar-consent' ) );
+				return array( 'error', __( 'The Cookiebar subscription of this website is not active. The banner is not shown and analytics and marketing scripts stay blocked. Renew it in the Cookiebar administration.', 'dakasoft-cookiebar' ) );
 			case 'unknown':
-				return array( 'warning', __( 'This website is not in Cookiebar yet. Create an account (14 days free) and add the website, then come back here.', 'cookiebar-consent' ) );
+				return array( 'warning', __( 'This website is not in Cookiebar yet. Create an account (14 days free) and add the website, then come back here.', 'dakasoft-cookiebar' ) );
 			default:
-				return array( 'warning', __( 'Cookiebar could not be reached from your server. Try again later.', 'cookiebar-consent' ) );
+				return array( 'warning', __( 'Cookiebar could not be reached from your server. Try again later.', 'dakasoft-cookiebar' ) );
 		}
 	}
 
@@ -580,19 +614,19 @@ final class Cookiebar_Consent {
 		$lang                = self::admin_lang();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Cookiebar – cookie banner', 'cookiebar-consent' ); ?></h1>
+			<h1><?php esc_html_e( 'Cookiebar - cookie banner', 'dakasoft-cookiebar' ); ?></h1>
 			<?php settings_errors( self::OPTION ); ?>
 			<div class="notice notice-<?php echo esc_attr( $type ); ?> inline"><p>
 				<strong><?php echo esc_html( $opts['site'] ); ?>:</strong> <?php echo esc_html( $text ); ?>
 				<?php if ( self::is_on( $opts ) ) : ?>
-					<?php esc_html_e( 'The banner is shown on the website.', 'cookiebar-consent' ); ?>
+					<?php esc_html_e( 'The banner is shown on the website.', 'dakasoft-cookiebar' ); ?>
 				<?php endif; ?>
 			</p><p>
 				<?php if ( 'unknown' === $opts['status'] ) : ?>
-					<a class="button button-primary" href="<?php echo esc_url( $base . '/registracia?lang=' . $lang ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Create a Cookiebar account', 'cookiebar-consent' ); ?></a>
-					<a class="button" href="<?php echo esc_url( $base . '/prihlasenie?lang=' . $lang ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'I already have an account', 'cookiebar-consent' ); ?></a>
+					<a class="button button-primary" href="<?php echo esc_url( $base . '/registracia?lang=' . $lang ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Create a Cookiebar account', 'dakasoft-cookiebar' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $base . '/prihlasenie?lang=' . $lang ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'I already have an account', 'dakasoft-cookiebar' ); ?></a>
 				<?php else : ?>
-					<a href="<?php echo esc_url( $base . '/admin?lang=' . $lang ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Texts, colors and cookies are set in the Cookiebar administration', 'cookiebar-consent' ); ?> ↗</a>
+					<a href="<?php echo esc_url( $base . '/admin?lang=' . $lang ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Texts, colors and cookies are set in the Cookiebar administration', 'dakasoft-cookiebar' ); ?> ↗</a>
 				<?php endif; ?>
 			</p></div>
 			<form method="post" action="options.php">
@@ -600,57 +634,57 @@ final class Cookiebar_Consent {
 				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[form]" value="1">
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Cookie banner', 'cookiebar-consent' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Cookie banner', 'dakasoft-cookiebar' ); ?></th>
 						<td>
-							<label><input name="<?php echo esc_attr( $name ); ?>[enabled]" type="checkbox" value="1" <?php checked( self::is_on( $opts ) ); ?>> <?php esc_html_e( 'Show the cookie banner on the website', 'cookiebar-consent' ); ?></label>
-							<p class="description"><?php esc_html_e( 'Turned on by itself as soon as the website is active in Cookiebar. The banner blocks analytics and marketing scripts of the theme and other plugins until the visitor agrees, and passes the choice to Google Consent Mode v2, Meta Pixel and Microsoft Clarity.', 'cookiebar-consent' ); ?></p>
+							<label><input name="<?php echo esc_attr( $name ); ?>[enabled]" type="checkbox" value="1" <?php checked( self::is_on( $opts ) ); ?>> <?php esc_html_e( 'Show the cookie banner on the website', 'dakasoft-cookiebar' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Turned on by itself as soon as the website is active in Cookiebar. The banner blocks analytics and marketing scripts of the theme and other plugins until the visitor agrees, and passes the choice to Google Consent Mode v2, Meta Pixel and Microsoft Clarity.', 'dakasoft-cookiebar' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="cookiebar-site"><?php esc_html_e( 'Website in Cookiebar', 'cookiebar-consent' ); ?></label></th>
+						<th scope="row"><label for="cookiebar-site"><?php esc_html_e( 'Website in Cookiebar', 'dakasoft-cookiebar' ); ?></label></th>
 						<td>
 							<input name="<?php echo esc_attr( $name ); ?>[site]" id="cookiebar-site" type="text" class="regular-text" value="<?php echo esc_attr( $opts['site'] ); ?>">
-							<p class="description"><?php esc_html_e( 'Exactly as added in the Cookiebar administration, e.g. example.com.', 'cookiebar-consent' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Exactly as added in the Cookiebar administration, e.g. example.com.', 'dakasoft-cookiebar' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="cookiebar-server"><?php esc_html_e( 'Server', 'cookiebar-consent' ); ?></label></th>
+						<th scope="row"><label for="cookiebar-server"><?php esc_html_e( 'Server', 'dakasoft-cookiebar' ); ?></label></th>
 						<td>
 							<select name="<?php echo esc_attr( $name ); ?>[server]" id="cookiebar-server">
 								<option value="sk" <?php selected( $opts['server'], 'sk' ); ?>>cookiebar.sk</option>
 								<option value="eu" <?php selected( $opts['server'], 'eu' ); ?>>cookiebar.eu</option>
 							</select>
-							<p class="description"><?php esc_html_e( 'Both serve the same banner.', 'cookiebar-consent' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Both serve the same banner.', 'dakasoft-cookiebar' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="cookiebar-mode"><?php esc_html_e( 'Google Consent Mode', 'cookiebar-consent' ); ?></label></th>
+						<th scope="row"><label for="cookiebar-mode"><?php esc_html_e( 'Google Consent Mode', 'dakasoft-cookiebar' ); ?></label></th>
 						<td>
 							<select name="<?php echo esc_attr( $name ); ?>[mode]" id="cookiebar-mode">
-								<option value="basic" <?php selected( $opts['mode'], 'basic' ); ?>><?php esc_html_e( 'Basic (recommended) – Google tags run after consent', 'cookiebar-consent' ); ?></option>
-								<option value="advanced" <?php selected( $opts['mode'], 'advanced' ); ?>><?php esc_html_e( 'Advanced – Google tags send cookieless pings until consent', 'cookiebar-consent' ); ?></option>
-								<option value="off" <?php selected( $opts['mode'], 'off' ); ?>><?php esc_html_e( 'Off – no consent mode commands, Google tags wait for consent', 'cookiebar-consent' ); ?></option>
+								<option value="basic" <?php selected( $opts['mode'], 'basic' ); ?>><?php esc_html_e( 'Basic (recommended) - Google tags run after consent', 'dakasoft-cookiebar' ); ?></option>
+								<option value="advanced" <?php selected( $opts['mode'], 'advanced' ); ?>><?php esc_html_e( 'Advanced - Google tags send cookieless pings until consent', 'dakasoft-cookiebar' ); ?></option>
+								<option value="off" <?php selected( $opts['mode'], 'off' ); ?>><?php esc_html_e( 'Off - no consent mode commands, Google tags wait for consent', 'dakasoft-cookiebar' ); ?></option>
 							</select>
-							<p class="description"><?php esc_html_e( 'Basic consent mode blocks Google tags before consent. Advanced consent mode lets them load with denied consent; whether it complies with the GDPR on your website is your assessment.', 'cookiebar-consent' ); ?> <a href="https://cookiebar.eu/google-consent-mode/dokumentacia" target="_blank" rel="noopener"><?php esc_html_e( 'Guide', 'cookiebar-consent' ); ?></a></p>
+							<p class="description"><?php esc_html_e( 'Basic consent mode blocks Google tags before consent. Advanced consent mode lets them load with denied consent; whether it complies with the GDPR on your website is your assessment.', 'dakasoft-cookiebar' ); ?> <a href="https://cookiebar.eu/google-consent-mode/dokumentacia" target="_blank" rel="noopener"><?php esc_html_e( 'Guide', 'dakasoft-cookiebar' ); ?></a></p>
 						</td>
 					</tr>
 				</table>
-				<?php submit_button( __( 'Save and check', 'cookiebar-consent' ) ); ?>
+				<?php submit_button( __( 'Save and check', 'dakasoft-cookiebar' ) ); ?>
 			</form>
-			<h2><?php esc_html_e( 'Cookie settings link and cookie policy', 'cookiebar-consent' ); ?></h2>
-			<p><?php esc_html_e( 'Visitors must be able to change their choice at any time. Add a link to the footer or the menu:', 'cookiebar-consent' ); ?></p>
+			<h2><?php esc_html_e( 'Cookie settings link and cookie policy', 'dakasoft-cookiebar' ); ?></h2>
+			<p><?php esc_html_e( 'Visitors must be able to change their choice at any time. Add a link to the footer or the menu:', 'dakasoft-cookiebar' ); ?></p>
 			<ul class="ul-disc">
-				<li><?php esc_html_e( 'shortcode', 'cookiebar-consent' ); ?> <code>[cookiebar_settings]</code> <?php esc_html_e( 'or', 'cookiebar-consent' ); ?> <code>[cookiebar_settings text="…"]</code></li>
-				<li><?php esc_html_e( 'menu item “Custom link” with the URL', 'cookiebar-consent' ); ?> <code>#cookiebar</code></li>
-				<li><?php esc_html_e( 'the cookie policy with all categories, tools and cookies on any page:', 'cookiebar-consent' ); ?> <code>[cookiebar_policy]</code></li>
+				<li><?php esc_html_e( 'shortcode', 'dakasoft-cookiebar' ); ?> <code>[cookiebar_settings]</code> <?php esc_html_e( 'or', 'dakasoft-cookiebar' ); ?> <code>[cookiebar_settings text="…"]</code></li>
+				<li><?php esc_html_e( 'menu item “Custom link” with the URL', 'dakasoft-cookiebar' ); ?> <code>#cookiebar</code></li>
+				<li><?php esc_html_e( 'the cookie policy with all categories, tools and cookies on any page:', 'dakasoft-cookiebar' ); ?> <code>[cookiebar_policy]</code></li>
 			</ul>
 			<?php if ( function_exists( 'wp_has_consent' ) ) : ?>
-				<p class="description"><?php esc_html_e( 'WP Consent API is active: plugins that use it follow the visitor’s choice.', 'cookiebar-consent' ); ?></p>
+				<p class="description"><?php esc_html_e( 'WP Consent API is active: plugins that use it follow the visitor’s choice.', 'dakasoft-cookiebar' ); ?></p>
 			<?php endif; ?>
 		</div>
 		<?php
 	}
 }
 
-register_deactivation_hook( __FILE__, array( 'Cookiebar_Consent', 'deactivate' ) );
-Cookiebar_Consent::init();
+register_deactivation_hook( __FILE__, array( 'Dakasoft_Cookiebar', 'deactivate' ) );
+Dakasoft_Cookiebar::init();
