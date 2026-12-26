@@ -1,4 +1,6 @@
-# Cookiebar Consent – WordPress plugin
+# Dakasoft Cookiebar - WordPress plugin
+
+Until version 1.1 the plugin was called *Cookiebar Consent*. Version 1.2 keeps its settings.
 
 Cookie consent banner [Cookiebar](https://cookiebar.eu/) for WordPress and WooCommerce. It blocks analytics
 and marketing scripts until the visitor agrees and supports **Google Consent Mode v2** and the
@@ -13,17 +15,17 @@ and marketing scripts until the visitor agrees and supports **Google Consent Mod
   `ad_user_data`, `ad_personalization` denied) runs before any Google tag, and an update command after every
   choice. Basic and advanced consent mode can be switched in the Cookiebar administration.
 - **WP Consent API:** the plugin registers itself and sets the consent categories (`functional`, `preferences`, `statistics`,
-  `statistics-anonymous`, `marketing`), so plugins that use the API – for example Site Kit by Google or WooCommerce order
-  attribution – follow the visitor's choice.
-- Turns the banner on by itself as soon as the website is active in Cookiebar – no code to copy.
+  `statistics-anonymous`, `marketing`), so plugins that use the API - for example Site Kit by Google or WooCommerce order
+  attribution - follow the visitor's choice.
+- Turns the banner on by itself as soon as the website is active in Cookiebar - no code to copy.
 - Shortcodes `[cookiebar_settings]` (link to change the choice) and `[cookiebar_policy]` (cookie policy).
 - Works with WP Rocket, LiteSpeed Cache, Autoptimize, NitroPack and Cloudflare Rocket Loader.
-- Banner in 10 languages; plugin administration in English, Slovak and Czech.
+- Banner in 10 languages; plugin administration in English, translations from translate.wordpress.org.
 
 ## Installation
 
-1. Download the plugin: <https://cookiebar.eu/static/cookiebar-consent.zip>
-   (or **Code → Download ZIP** here and rename the folder inside to `cookiebar-consent`).
+1. Download the plugin: <https://cookiebar.eu/static/dakasoft-cookiebar.zip>
+   (or **Code → Download ZIP** here and rename the folder inside to `dakasoft-cookiebar`).
 2. WordPress: **Plugins → Add New → Upload Plugin**, choose the ZIP file and activate the plugin.
 3. Go to **Settings → Cookiebar**. If the website is not in Cookiebar yet, create an account and add the
    website (14-day free trial). The banner then turns on by itself.
